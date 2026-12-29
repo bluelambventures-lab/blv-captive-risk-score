@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Captive risk score</title>
+<meta name="claude:search" content="A Blue Lamb Ventures tool that scores buildings for a group insurance captive with generalized linear models (GLMs), similar in idea to a vehicle build score. Score one rental, land trust, co-op or tenancy-in-common (TIC) property, test captive funding, retention and surplus, check the model on held-out members, or load a claims CSV. Navy header with a lamb logo on a cream page. Opens on invented sample data.">
+<link rel="icon" href="blv-lamb-64.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,800&family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--navy:#184678;--cream:#FFF6E9;
+ --bg:light-dark(#FFF6E9,#0b2442);--surface:light-dark(#ffffff,#0f2d52);--ink:light-dark(#184678,#FFF6E9);--soft:light-dark(#44617f,#bccfec);
+ --line:light-dark(#d9e3f1,#2a4f7a);--grid:light-dark(#e8eef7,#1d406a);--pick:light-dark(#eaf4f8,#173f66);
+ --blue:light-dark(#2a5fa0,#709EDA);--olive:light-dark(#6D8C2E,#8aab3c);--teal:light-dark(#2490b0,#2f9fc0);--up:light-dark(#b8452f,#e0775a);--accent:light-dark(#1f6f8c,#31A1C2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.12;margin:0 0 .4em;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,46px)}h2{font-size:22px}h3{font-size:17px}
+p{margin:0 0 12px}a{color:var(--accent)}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(4vw,16px)}
+header{background:var(--navy);color:var(--cream)}
+header .wrap{display:flex;align-items:center;gap:12px;padding-block:12px}
+header img{width:44px}.wordmark{font:800 21px/1 Fraunces,Georgia,serif}.tag{font-size:13px;margin-left:auto}
+nav{background:var(--navy);position:relative}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:var(--cream);text-decoration:none;padding:11px 14px;font-weight:500;font-size:15px;border-bottom:4px solid transparent;min-height:44px}
+nav a[aria-current]{border-color:#31A1C2;font-weight:600}
+.hero{padding-block:clamp(22px,3.4vw,40px) 6px}.hero p{max-width:740px;color:var(--soft)}
+.synth{display:inline-block;font-weight:600;font-size:13px;background:light-dark(#fdeccf,#4a3a12);color:light-dark(#6b4a00,#ffe2a1);border-radius:6px;padding:3px 9px}
+.note{font-size:14px;color:var(--soft)}
+main section{padding-block:10px 30px}main section[hidden]{display:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:16px;align-items:start}
+.half{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.stack{display:grid;gap:16px;margin-top:16px}
+@media(max-width:820px){.two,.half{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:4px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end}
+select,input[type=text],textarea{width:100%;font:500 16px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 10px;min-height:44px}
+textarea{font:13px/1.45 ui-monospace,monospace;min-height:150px}
+button,.btn{font:600 15px Inter,sans-serif;color:var(--cream);background:var(--navy);border:1px solid var(--line);border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;display:inline-block;margin:0}
+button.quiet,.btn.quiet{background:transparent;color:var(--ink)}
+:focus-visible{outline:3px solid #31A1C2;outline-offset:2px}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.big{font:600 clamp(56px,8vw,84px)/1 "Space Grotesk",sans-serif}
+.scorehead{display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin-bottom:8px}
+.scorehead p{flex:1 1 260px;margin:0;font-size:17px}
+svg{display:block;width:100%;overflow:visible}svg text{font:13px Inter,sans-serif;fill:var(--soft)}svg .v{fill:var(--ink);font-weight:600}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:12px 20px}
+.tiles div{border-top:3px solid var(--line);padding-top:8px;font-size:14px;color:var(--soft)}
+.tiles b{display:block;font:600 27px/1.2 "Space Grotesk",sans-serif;color:var(--ink)}
+.eff{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4em;gap:4px 12px;align-items:center;font-size:14px}
+.eff i{position:relative;height:16px;background:linear-gradient(var(--soft),var(--soft)) center/1px 100% no-repeat}
+.eff i::before{content:"";position:absolute;height:100%;border-radius:0 4px 4px 0;left:50%;width:var(--w);background:var(--up)}
+.eff i.dn::before{left:auto;right:50%;border-radius:4px 0 0 4px;background:var(--teal)}
+.eff b{text-align:right;font-variant-numeric:tabular-nums}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin:0 0 6px;padding:0;list-style:none}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+th:first-child,td:first-child,.l td,.l th{text-align:left}th{color:var(--soft)}#mem td{white-space:nowrap}
+th button{all:unset;cursor:pointer;font:inherit;text-decoration:underline dotted;padding:4px 0}th button:focus-visible{outline:3px solid #31A1C2}
+.tall{max-height:460px;overflow:auto}.tall th{position:sticky;top:0;background:var(--surface)}
+.checks{display:flex;flex-wrap:wrap;gap:4px 18px}.checks label{font-weight:500;display:flex;gap:8px;align-items:center;min-height:36px;margin:0}
+input[type=checkbox]{width:19px;height:19px;accent-color:var(--accent)}
+.steps{display:grid;gap:14px;padding:0;margin:0;list-style:none}.steps li{border-top:1px solid var(--line);padding-top:12px}.steps h3{margin-bottom:4px}.steps p{margin:0;max-width:76ch}
+#msg{white-space:pre-line;margin:10px 0 0}#msg.bad{color:var(--up);font-weight:600}
+#busy{position:fixed;right:16px;bottom:16px;background:var(--navy);color:var(--cream);border-radius:99px;padding:8px 16px;font-size:14px}#busy[hidden]{display:none}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;max-width:260px;box-shadow:0 8px 24px rgba(24,70,120,.2)}#tip[hidden]{display:none}
+footer{background:var(--navy);color:var(--cream);font-size:14px}footer .wrap{padding-block:22px;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}footer strong{font:800 17px Fraunces,Georgia,serif}footer img{width:40px}footer p{flex-basis:100%;margin:0;font-size:13px}
+@media(max-width:560px){.tag{display:none}.panel{padding:16px}.eff{grid-template-columns:minmax(0,8.5em) minmax(0,1fr) 3.4em}}
+</style>
+</head>
+<body>
+<header><div class="wrap"><img src="blv-lamb-64-light.png" alt="Blue Lamb Ventures lamb logo"><span class="wordmark">Blue Lamb Ventures</span><span class="tag">Technology • Capital • Community</span></div></header>
+<nav aria-label="Views"><div class="wrap"><a href="#score">Score a property</a><a href="#captive">Fund the captive</a><a href="#model">Check the model</a><a href="#data">Use your data</a><a href="#build">Make it real</a></div></nav>
+<main class="wrap">
+<div class="hero"><h1 id="title">Captive risk score</h1><p id="intro"></p><span class="synth" id="src"></span></div>
+
+<section id="v-score">
+ <div class="two">
+  <div class="panel"><h2>The property</h2>
+   <div style="margin-bottom:14px"><label for="pick">Start from a property in the data</label><select id="pick"></select></div>
+   <div class="fields" id="form"></div></div>
+  <div class="panel">
+   <div class="scorehead"><div class="big" id="sc"></div><p id="scText" aria-live="polite"></p></div>
+   <svg id="hist" height="190" role="img" aria-label="Distribution of scores across the portfolio with this property marked"></svg>
+   <div class="tiles" id="scTiles" style="margin-top:16px"></div>
+   <p id="who" style="margin:18px 0 0;border-top:1px solid var(--line);padding-top:12px"></p>
+  </div>
+ </div>
+ <div class="half stack">
+  <div class="panel"><h2>What moves this score</h2><p class="note">Expected loss compared with the same property at the portfolio's average mix for that one factor. Effects multiply together.</p><div class="eff" id="eff"></div></div>
+  <div class="panel"><h2>What improvements could save</h2><p class="note">Expected losses avoided each year if one thing changed. These are model associations, so treat them as a reason to inspect. They don't guarantee savings.</p><div class="scroll"><table id="fix"></table></div></div>
+ </div>
+<div class="panel stack" id="ownP"><div><h2>Rentals, land trusts, co-ops and TICs</h2><p class="note">The average score reflects the buildings each group happens to own. The last column compares ownership alone, with the same buildings. Typical insurance arrangements vary, so check each co-op's bylaws and each TIC (tenancy in common) agreement. <b id="ownS">In this sample the differences are invented. They are not evidence that any ownership type is riskier.</b></p><div class="scroll"><table id="own"></table></div></div></div>
+</section>
+
+<section id="v-captive" hidden>
+ <div class="panel"><h2>Program assumptions</h2><div class="fields" id="prog"></div>
+ <p class="note" style="margin:12px 0 0">Catastrophe losses such as wildfire or hurricane aren't in the model. Enter a quote or broker estimate for that cover.</p></div>
+ <div class="stack">
+  <div class="panel"><h2 id="capHead"></h2><div class="tiles" id="capTiles"></div></div>
+  <div class="half">
+   <div class="panel"><h3>One year of retained losses, simulated 4,000 times</h3><p class="note" id="aggNote"></p><svg id="agg" height="230" role="img" aria-label="Histogram of simulated annual retained losses"></svg></div>
+   <div class="panel"><h3>Captive surplus over five years</h3><p class="note" id="surNote"></p><svg id="sur" height="230" role="img" aria-label="Captive surplus over five years, middle and adverse outcomes"></svg></div>
+  </div>
+  <div class="panel"><h2>What each member would contribute</h2><p class="note">Retained losses at the chosen confidence level, plus reinsurance and running costs, shared by expected retained loss. Own-data weight shows how much a member's own claims could support a separate rate, using the classical 1,082-claim standard.</p><div class="scroll tall"><table id="mem"></table></div><div class="btns"><button class="quiet" id="copyMem">Copy table as CSV</button></div></div>
+ </div>
+</section>
+
+<section id="v-model" hidden>
+ <div class="half">
+  <div class="panel"><h2 id="liftHead"></h2><p class="note">Each member's properties were scored by a model that never saw that member. Properties are sorted by predicted cost into five groups with equal units. 100 is average.</p><ul class="key"><li><i style="background:var(--blue)"></i>Predicted</li><li><i style="background:var(--olive)"></i>Actual</li></ul><svg id="lift" height="240" role="img" aria-label="Predicted and actual loss cost by fifth of predicted risk"></svg></div>
+  <div class="panel"><h2>Model settings</h2>
+   <label for="tau">How far factors may move without strong evidence</label><select id="tau"></select><p class="note" id="tauNote" style="margin-top:8px"></p>
+   <label style="margin-top:12px">Factors in the model</label><div class="checks" id="facs"></div>
+   <div class="tiles" id="modTiles" style="margin-top:16px"></div></div>
+ </div>
+ <div class="panel stack"><div><h2>Relativities</h2><p class="note">How each level compares with the most common level (1.00), holding the other factors equal. Lines show the 95% range. Hollow dots are ranges that include 1.00, so the evidence is weak.</p>
+  <label for="which">Model</label><select id="which" style="max-width:360px"><option value="prop.f">Property: how often claims happen</option><option value="prop.s">Property: how large claims are</option><option value="gl.f">General liability: how often claims happen</option><option value="gl.s">General liability: how large claims are</option></select>
+  <svg id="rel" style="margin-top:14px" role="img" aria-label="Factor relativities with 95 percent ranges"></svg></div></div>
+</section>
+
+<section id="v-data" hidden>
+ <div class="two">
+  <div class="panel"><h2>Load your claims file</h2><p>One row for each property in each year, including years with no claims. The four models refit in your browser, and your file isn't uploaded or saved.</p>
+   <label for="csv">Paste CSV, or choose a file</label><textarea id="csv" spellcheck="false" placeholder="member,property,year,units,tiv,building,..."></textarea>
+   <div class="btns"><button id="load">Fit the model</button><label class="btn quiet" for="file">Choose a file</label><input id="file" type="file" accept=".csv,.txt,.tsv,text/csv" style="position:absolute;opacity:0;width:1px;height:1px"><button class="quiet" id="copyT">Copy the sample as a template</button><button class="quiet" id="reset">Back to sample data</button></div><p id="msg" role="status"></p></div>
+  <div class="panel"><h2>Columns</h2><div class="scroll"><table class="l"><thead><tr><th>Column</th><th>What goes in it</th></tr></thead><tbody>
+   <tr><td>member, property</td><td>Codes rather than names, so the file stays anonymous</td></tr><tr><td>year</td><td>Policy year</td></tr><tr><td>units</td><td>Homes insured that year (count commercial bays as units)</td></tr><tr><td>tiv</td><td>Total insured value in dollars: building, contents and rents</td></tr><tr><td>prop_claims, prop_loss</td><td>Property claim count and dollars, before the deductible. Leave out catastrophe events</td></tr><tr><td>gl_claims, gl_loss</td><td>General liability claim count and dollars</td></tr><tr><td>ownership</td><td>Such as Nonprofit rental, CLT ground lease, Co-op or TIC. Give a co-op or TIC building one row a year, not one per member or co-owner</td></tr><tr><td>Any other column</td><td>Becomes a rating factor. Use up to 12 text bands, such as roof_age = 0-10 yrs</td></tr></tbody></table></div></div>
+ </div>
+ <div class="panel stack"><div><h2>Bring old losses up to date</h2><div class="fields" id="adj"></div></div></div>
+</section>
+
+<section id="v-build" hidden>
+ <div class="panel"><h2>How the vehicle score carries over to a captive</h2><p>Pinnacle and CARFAX built the Vehicle Build Score from the full 17-digit VIN and vehicle history, using GLMs plus machine learning. A captive can borrow the idea, but it has far less data.</p><div class="scroll"><table class="l"><thead><tr><th>Vehicle Build Score</th><th>Captive risk score</th></tr></thead><tbody>
+  <tr><td>17-digit VIN</td><td>One record per building, with a stable property code</td></tr><tr><td>Factory build and options</td><td>Construction, roof, plumbing, sprinklers, building type</td></tr><tr><td>Vehicle history</td><td>Inspections, maintenance practice, past claims, hazard maps</td></tr><tr><td>Billions of history records</td><td>Hundreds of claims, so factors are pulled toward average unless the evidence is strong</td></tr><tr><td>GLMs plus machine learning</td><td>GLMs only, until there are thousands of claims</td></tr><tr><td>Filed with state regulators</td><td>Reviewed by the captive's actuary and its domicile regulator</td></tr></tbody></table></div></div>
+ <div class="panel stack"><div><h2>Steps to a real model</h2><ol class="steps">
+  <li><h3>Settle the question first</h3><p>The feasibility study weighs control, cost and capacity: whether the captive improves control over risk, what it does to cost after tax, and how it builds room to retain more. The score supports the cost and capacity parts.</p></li>
+  <li><h3>Collect five years of data</h3><p>Ask members for current and projected exposures, five years of losses by line, current policies, premium and claim payment schedules, and financial statements. Ask insurers for loss runs with ground-up amounts.</p></li>
+  <li><h3>Confirm who insures what</h3><p>Count only what the captive would cover. A co-op corporation usually buys a master policy for the building, and TIC co-owners usually share one building policy, while members and co-owners insure their own interiors. For each co-op and TIC, get the bylaws or TIC agreement, lender requirements and proof of who can sign for the building.</p></li>
+  <li><h3>Clean and adjust it</h3><p>Match claims to buildings, remove catastrophe events, cap very large losses, trend old losses to the policy year and develop open claims to their expected final cost.</p></li>
+  <li><h3>Fit, shrink and test</h3><p>Model claim frequency with a Poisson GLM and claim size with a gamma GLM, for each line. Plain GLMs treat even tiny datasets as fully credible, so shrink the factors. Test on members the model hasn't seen.</p></li>
+  <li><h3>Borrow strength when claims are few</h3><p>Below a few hundred claims, start from industry relativities supplied by the actuary and let member data adjust them. This version shrinks toward no effect, which is the simplest starting point.</p></li>
+  <li><h3>Price catastrophe separately</h3><p>Use a catastrophe model and reinsurance quotes. Five years of claims can't show a one-in-100-year wildfire.</p></li>
+  <li><h3>Check fairness and access</h3><p>Leave out resident demographics and stand-ins for them. Before adopting rates, check whether the score pushes out members who own older buildings, and consider repair funds or caps on increases.</p></li>
+  <li><h3>Get it signed off</h3><p>A credentialed actuary should own the final rates and loss projections. Tax counsel should review any plan to elect section 831(b): IRS disclosure rules look partly at loss ratios, with tests at 30% and 60%, and those rules were still in litigation in 2026.</p></li></ol></div></div>
+ <div class="panel stack"><div><h2>Method</h2><p>Four GLMs with log links. Claim counts are Poisson with units as exposure. Average claim size is gamma, weighted by claims, and for property also uses insured value per unit. A ridge penalty holds each relativity near 1.00, with its strength chosen by five-fold testing that holds out whole members. The score is predicted property and liability loss per unit, divided by the portfolio average, times 100. Simulated years draw claim counts, claim sizes and one shared good-or-bad-year shock. Ranges cover uncertainty in the factors. They don't cover missing factors or poor data.</p>
+ <h3>Sources</h3><p><a href="https://www.pinnacleactuaries.com/vehicle-build-score-vbs">Pinnacle: Vehicle Build Score</a> · <a href="https://www.insurance-canada.ca/2025/02/26/carfax-vehicle-build-score-risk-assessment/">CARFAX launch announcement</a> · <a href="https://www.captive.com/captives-101/what-are-the-key-elements-of-a-captive-feasibility-study">Captive.com: key elements of a feasibility study</a> · <a href="https://progressive.com/answers/co-op-vs-condo-insurance">Progressive: co-op insurance</a> · <a href="https://hollywoodestates.com/blog/tic-insurance-in-california-whats-covered-and-whats-not">Hollywood Estates: TIC insurance in California</a> · <a href="https://www.casact.org/monograph/cas-monograph-no-5">CAS Monograph 5: GLMs for insurance rating</a> · <a href="https://www.casact.org/sites/default/files/2024-10/CAS_Monograph_No_13.pdf">CAS Monograph 13: penalized regression and credibility</a> · <a href="https://www.journalofaccountancy.com/issues/2026/jul/district-court-upholds-final-microcaptive-reporting-regulations/">Journal of Accountancy: microcaptive rules, July 2026</a></p></div></div>
+</section>
+</main>
+<footer><div class="wrap"><img src="blv-lamb-64-light.png" alt=""><strong>Blue Lamb Ventures</strong><span>Technology • Capital • Community</span><p>For feasibility discussions. This isn't an actuarial opinion, a rate filing, or legal or tax advice. Not affiliated with Pinnacle or CARFAX.</p></div></footer>
+<div id="busy" role="status" hidden>Updating the model…</div><div id="tip" hidden></div>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body></html>

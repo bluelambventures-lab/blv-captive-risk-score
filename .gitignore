@@ -1,0 +1,5 @@
+# Never commit member claims data. This repo is meant to be public.
+*.csv
+*.xlsx
+!captive-data-template.csv
+.DS_Store
