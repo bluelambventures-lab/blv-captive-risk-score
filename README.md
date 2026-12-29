@@ -1,8 +1,9 @@
+<p align="center">
+  <a href="https://bluelambventures-lab.github.io/blv-captive-risk-score/"><img src="docs/preview.png" alt="Captive risk score: a sample property's score, how it compares with the portfolio, and its expected losses" width="900"></a>
+</p>
+<h3 align="center"><a href="https://bluelambventures-lab.github.io/blv-captive-risk-score/">Open the live tool →</a></h3>
+
 # BLV Captive Risk Score
-
-### [Open the live tool →](https://bluelambventures-lab.github.io/blv-captive-risk-score/)
-
-[![Captive risk score: a sample property's score, how it compares with the portfolio, and its expected losses](docs/preview.png)](https://bluelambventures-lab.github.io/blv-captive-risk-score/)
 
 A browser tool from Blue Lamb Ventures that scores buildings for a group insurance captive. A score of 100 is the portfolio average. It covers rentals, community land trusts, co-ops and tenancies in common (TIC).
 
