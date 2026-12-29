@@ -24,8 +24,8 @@ A browser tool from Blue Lamb Ventures that scores buildings for a group insuran
 
 ## Files
 
-- `index.html`, `app.js`: the page
-- `engine.js`: the models. Poisson claim counts and gamma claim sizes with log links, a ridge penalty chosen by five-fold testing on whole members, and a simulation of captive results
+- `docs/index.html`, `docs/app.js`: the page, served by GitHub Pages from `main` / `docs`
+- `docs/engine.js`: the models. Poisson claim counts and gamma claim sizes with log links, a ridge penalty chosen by five-fold testing on whole members, and a simulation of captive results
 - `test/`: run with `node --test`
 
-There is no build step and there are no dependencies. To run it locally: `python3 -m http.server`, then open http://localhost:8000.
+There is no build step and there are no dependencies. To run it locally: `python3 -m http.server --directory docs`, then open http://localhost:8000.

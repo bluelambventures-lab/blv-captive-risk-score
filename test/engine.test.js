@@ -1,5 +1,5 @@
 // Run with: node --test
-const test = require('node:test'), assert = require('node:assert'), E = require('../engine.js');
+const test = require('node:test'), assert = require('node:assert'), E = require('../docs/engine.js');
 const rows = E.sampleData(), factors = Object.keys(E.TRUE.prop.f), adj = E.adjust(rows, { trend: .05, toYear: 2027, ldf: 1 });
 
 test('unpenalized fit reproduces total claims for each level (Poisson score equations)', () => {
